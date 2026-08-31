@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>樹脂マウント作業記録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EFEAE0;
+    --paper-raised: #F7F4EC;
+    --ink: #26241F;
+    --ink-soft: #5A5648;
+    --line: #D8D0BF;
+    --amber: #B8842E;
+    --amber-deep: #8C6320;
+    --amber-wash: #E8D9B8;
+    --teal: #3F6B5E;
+    --teal-wash: #DCE6E1;
+    --danger: #A23B3B;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  header.page-head {
+    margin-bottom: 28px;
+  }
+
+  .kicker {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+  }
+
+  h1 {
+    font-family: 'Spectral', serif;
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0 0 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .progress-rail {
+    margin-top: 22px;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--amber);
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    border-radius: 3px;
+  }
+  .progress-label {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  section.card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .field {
+    flex: 1 1 200px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .field input:focus {
+    outline: 2px solid var(--amber);
+    outline-offset: 1px;
+    border-color: var(--amber);
+  }
+  .field.readonly input {
+    background: var(--paper);
+    color: var(--ink-soft);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step {
+    display: flex;
+    gap: 14px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .step:first-child { border-top: none; padding-top: 4px; }
+
+  .step-check {
+    flex: 0 0 auto;
+    padding-top: 2px;
+  }
+  .checkbox {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink-soft);
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .checkbox.checked {
+    background: var(--amber);
+    border-color: var(--amber-deep);
+  }
+  .checkbox svg { display: none; }
+  .checkbox.checked svg { display: block; }
+
+  .step-num {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.03em;
+    margin: 0 0 3px;
+  }
+  .step-title {
+    font-family: 'Spectral', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .step.done .step-title { color: var(--teal); }
+  .step-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0 0 12px;
+    max-width: 56ch;
+  }
+
+  .step-fields {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mini-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mini-field label {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .mini-field input {
+    width: 90px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+  }
+  .mini-field input.wide { width: 200px; }
+  .mini-field .unit {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--teal);
+    color: #fff;
+  }
+  button.primary:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+  button.primary:not(:disabled):hover { filter: brightness(1.08); }
+  button.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  button.ghost:hover { background: var(--paper); }
+
+  .hint {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .saved-flash {
+    font-size: 13.5px;
+    color: var(--teal);
+    margin-top: 8px;
+  }
+
+  h2.section-title {
+    font-family: 'Spectral', serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 6px 0 2px;
+  }
+  .section-note {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .history-item {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .history-sample {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .history-meta {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .history-detail {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: none;
+  }
+  .history-item.open .history-detail { display: block; }
+  .history-detail-row { margin-bottom: 4px; }
+  .history-detail-row b { color: var(--ink); font-weight: 600; }
+
+  .empty-state {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    padding: 10px 0;
+  }
+
+  .top-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect, useCallback } = React;
+const e = React.createElement;
+
+const HISTORY_KEY = 'resin-mount-history';
+
+const STEP_DEFS = [
+  {
+    key: 'heat',
+    title: '試料を加熱する',
+    desc: 'ADP20を使用し、試料を90分〜5時間温める。',
+    fields: [{ key: 'heatMinutes', label: '加熱時間', unit: '分', placeholder: '180' }]
+  },
+  {
+    key: 'weigh',
+    title: '樹脂を計量する',
+    desc: 'Epofix樹脂を計量する。主剤4g×3個=12g、硬化剤0.8g×2個=1.6gを2セット分（×2）用意し、あわせてEpofixの残量（カス）を数える。',
+    fields: [
+      { key: 'resinMain', label: '主剤', unit: 'g', placeholder: '24' },
+      { key: 'resinHardener', label: '硬化剤', unit: 'g', placeholder: '3.2' }
+    ]
+  },
+  {
+    key: 'mix',
+    title: '主剤と硬化剤を混合する',
+    desc: '計量した主剤・硬化剤を、試料とは別の容器で混ぜ合わせる。',
+    fields: []
+  },
+  {
+    key: 'degas',
+    title: '真空脱泡する',
+    desc: 'AS ONE製の脱泡装置を使用する。ON時はバキューム機でリークバルブを閉め、OFF時はリークバルブを開けて気泡を抜く。',
+    fields: [{ key: 'degasMinutes', label: '脱泡時間', unit: '分', placeholder: '任意' }]
+  },
+  {
+    key: 'oven',
+    title: 'オーブンで硬化させる',
+    desc: 'LAB OVENに入れ、12〜24時間かけて樹脂を硬化させる。',
+    fields: [{ key: 'ovenHours', label: '硬化時間', unit: 'h', placeholder: '18' }]
+  },
+  {
+    key: 'done',
+    title: '完成・確認',
+    desc: '硬化を確認し、気泡や未硬化がないか目視でチェックして完了とする。',
+    fields: [{ key: 'notes', label: 'メモ', unit: '', placeholder: '気泡の有無など（任意）', wide: true }]
+  }
+];
+
+function makeInitialSteps() {
+  return STEP_DEFS.map(d => ({ ...d, checked: false, values: {} }));
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
+function CheckIcon() {
+  return e('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none' },
+    e('path', { d: 'M3 8.5L6.2 11.5L13 4', stroke: '#F7F4EC', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })
+  );
+}
+
+function App() {
+  const [worker, setWorker] = useState('');
+  const [sample, setSample] = useState('');
+  const [steps, setSteps] = useState(makeInitialSteps());
+  const [history, setHistory] = useState(null); // null = loading
+  const [historyError, setHistoryError] = useState(false);
+  const [openId, setOpenId] = useState(null);
+  const [flash, setFlash] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const loadHistory = useCallback(async () => {
+    setHistoryError(false);
+    try {
+      const res = await window.storage.get(HISTORY_KEY, true);
+      const parsed = res && res.value ? JSON.parse(res.value) : [];
+      setHistory(Array.isArray(parsed) ? parsed : []);
+    } catch (err) {
+      setHistory([]);
+    }
+  }, []);
+
+  useEffect(() => { loadHistory(); }, [loadHistory]);
+
+  const checkedCount = steps.filter(s => s.checked).length;
+  const allDone = checkedCount === steps.length;
+
+  const toggleStep = (idx) => {
+    setSteps(prev => prev.map((s, i) => i === idx ? { ...s, checked: !s.checked } : s));
+  };
+
+  const updateField = (idx, fieldKey, value) => {
+    setSteps(prev => prev.map((s, i) => i === idx ? { ...s, values: { ...s.values, [fieldKey]: value } } : s));
+  };
+
+  const resetForm = () => {
+    setSteps(makeInitialSteps());
+    setFlash('');
+  };
+
+  const handleSave = async () => {
+    if (!worker.trim() || !sample.trim() || !allDone) return;
+    setSaving(true);
+    try {
+      const record = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        savedAt: new Date().toISOString(),
+        date: todayStr(),
+        worker: worker.trim(),
+        sample: sample.trim(),
+        steps: steps.map(s => ({ title: s.title, values: s.values }))
+      };
+      const current = Array.isArray(history) ? history : [];
+      const next = [record, ...current];
+      const result = await window.storage.set(HISTORY_KEY, JSON.stringify(next), true);
+      if (!result) throw new Error('save failed');
+      setHistory(next);
+      setFlash('記録を保存しました。');
+      resetForm();
+      setSample('');
+    } catch (err) {
+      setFlash('保存に失敗しました。もう一度お試しください。');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return e('div', null,
+    e('header', { className: 'page-head' },
+      e('p', { className: 'kicker' }, '薄片作製 — 樹脂マウント'),
+      e('h1', null, '作業記録'),
+      e('p', { className: 'subtitle' }, 'Epofix樹脂マウントの手順を順にチェックし、完了後に作業者・試料名とあわせて記録します。記録は研究室内で共有されます。'),
+      e('div', { className: 'progress-rail' },
+        e('div', { className: 'progress-fill', style: { width: `${(checkedCount / steps.length) * 100}%` } })
+      ),
+      e('p', { className: 'progress-label' }, `${checkedCount} / ${steps.length} 手順完了`)
+    ),
+
+    e('section', { className: 'card' },
+      e('div', { className: 'field-row' },
+        e('div', { className: 'field' },
+          e('label', null, '作業者名'),
+          e('input', { type: 'text', value: worker, onChange: ev => setWorker(ev.target.value), placeholder: '例: 福田' })
+        ),
+        e('div', { className: 'field' },
+          e('label', null, '試料名'),
+          e('input', { type: 'text', value: sample, onChange: ev => setSample(ev.target.value), placeholder: '例: MG-12' })
+        ),
+        e('div', { className: 'field readonly' },
+          e('label', null, '日付'),
+          e('input', { type: 'text', value: todayStr(), readOnly: true })
+        )
+      )
+    ),
+
+    e('section', { className: 'card' },
+      e('div', { className: 'steps' },
+        steps.map((s, idx) => e('div', { key: s.key, className: `step${s.checked ? ' done' : ''}` },
+          e('div', { className: 'step-check' },
+            e('div', {
+              className: `checkbox${s.checked ? ' checked' : ''}`,
+              onClick: () => toggleStep(idx),
+              role: 'checkbox',
+              'aria-checked': s.checked,
+              tabIndex: 0,
+              onKeyDown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleStep(idx); } }
+            }, e(CheckIcon))
+          ),
+          e('div', { style: { flex: 1 } },
+            e('p', { className: 'step-num' }, `STEP ${idx + 1}`),
+            e('p', { className: 'step-title' }, s.title),
+            e('p', { className: 'step-desc' }, s.desc),
+            s.fields.length > 0 && e('div', { className: 'step-fields' },
+              s.fields.map(f => e('div', { className: 'mini-field', key: f.key },
+                e('label', null, f.label),
+                e('input', {
+                  type: 'text',
+                  className: f.wide ? 'wide' : '',
+                  placeholder: f.placeholder || '',
+                  value: s.values[f.key] || '',
+                  onChange: ev => updateField(idx, f.key, ev.target.value)
+                }),
+                f.unit && e('span', { className: 'unit' }, f.unit)
+              ))
+            )
+          )
+        ))
+      )
+    ),
+
+    e('section', { className: 'card' },
+      e('div', { className: 'actions' },
+        e('button', {
+          className: 'primary',
+          disabled: !allDone || !worker.trim() || !sample.trim() || saving,
+          onClick: handleSave
+        }, saving ? '保存中…' : '記録を保存'),
+        e('button', { className: 'ghost', onClick: resetForm }, 'チェックをリセット')
+      ),
+      !allDone && e('p', { className: 'hint', style: { marginTop: 10 } }, 'すべての手順にチェックを入れると保存できます。'),
+      allDone && (!worker.trim() || !sample.trim()) && e('p', { className: 'hint', style: { marginTop: 10 } }, '作業者名と試料名を入力してください。'),
+      flash && e('p', { className: 'saved-flash' }, flash)
+    ),
+
+    e('section', { className: 'card' },
+      e('div', { className: 'top-row-header' },
+        e('h2', { className: 'section-title' }, '過去の作業記録'),
+        e('button', { className: 'ghost', onClick: loadHistory, style: { padding: '6px 12px', fontSize: '13px' } }, '更新')
+      ),
+      e('p', { className: 'section-note' }, '研究室メンバー全員に共有される記録です。'),
+      history === null && e('p', { className: 'empty-state' }, '読み込み中…'),
+      history !== null && history.length === 0 && e('p', { className: 'empty-state' }, 'まだ記録がありません。'),
+      history && history.length > 0 && e('div', { className: 'history-list' },
+        history.map(rec => e('div', { key: rec.id, className: `history-item${openId === rec.id ? ' open' : ''}` },
+          e('div', { className: 'history-top', onClick: () => setOpenId(openId === rec.id ? null : rec.id) },
+            e('div', null,
+              e('div', { className: 'history-sample' }, rec.sample),
+              e('div', { className: 'history-meta' }, `${rec.worker}`)
+            ),
+            e('div', { className: 'history-meta' }, rec.date)
+          ),
+          e('div', { className: 'history-detail' },
+            rec.steps.map((st, i) => {
+              const entries = Object.entries(st.values || {}).filter(([, v]) => v);
+              return e('div', { className: 'history-detail-row', key: i },
+                e('b', null, st.title),
+                entries.length > 0 ? ' — ' + entries.map(([, v]) => v).join(' / ') : ''
+              );
+            })
+          )
+        ))
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+</script>
+</body>
+</html>
